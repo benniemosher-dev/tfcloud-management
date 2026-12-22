@@ -10,10 +10,16 @@ resource "tfe_workspace" "workspaces" {
   queue_all_runs        = try(each.value.queue-all-runs, false)
   # tag_names    = ["test", "app"]
 
-  vcs_repo {
-    identifier         = try(each.value.repo-name, "${var.config.org-name}/${each.value.name}")
-    ingress_submodules = try(each.value.ingress-submodules, false)
-    oauth_token_id     = try(each.value.oauth-token-id, tfe_oauth_client.github.oauth_token_id)
+  # A workspace with vcs = false has no VCS connection: its runs start from a
+  # local terraform plan or apply, not from a push.
+  dynamic "vcs_repo" {
+    for_each = try(each.value.vcs, true) ? [1] : []
+
+    content {
+      identifier         = try(each.value.repo-name, "${var.config.org-name}/${each.value.name}")
+      ingress_submodules = try(each.value.ingress-submodules, false)
+      oauth_token_id     = try(each.value.oauth-token-id, tfe_oauth_client.github.oauth_token_id)
+    }
   }
 }
 

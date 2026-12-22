@@ -54,6 +54,15 @@ locals {
       ]
     },
     {
+      # State only: plans and applies run on a machine at home, the one place
+      # that can reach the UniFi gateway. The repo is in Mosher-Labs.
+      name           = "homelab-unifi"
+      description    = "🛜 UniFi network config for the homelab. 🛜"
+      execution-mode = "local"
+      vcs            = false
+      variable-sets  = []
+    },
+    {
       name           = "quest-infra"
       description    = "🏔 Infrastructure to support the quest. 🏔"
       execution-mode = "local"
